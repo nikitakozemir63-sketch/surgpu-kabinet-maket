@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Личный кабинет — ЭИОС СурГПУ</title>
+<meta name="description" content="Макет сайта личного кабинета ЭИОС СурГПУ: дедлайны недели, курсы с прогрессом, оценки, календарь и сообщения.">
+<style>
+  :root{
+    --blue-900:#062C57; --blue-800:#083A6E; --blue-700:#0B4A8F; --blue-600:#0F5BAA; --blue-500:#1470CE;
+    --accent:#F09A3E; --bg:#F2F5F9; --card:#FFFFFF; --ink:#12283E; --ink-soft:#34506A; --muted:#5E7488;
+    --line:#DFE7F1; --line-soft:#EDF2F8; --ok:#1B8259; --ok-bg:#E4F4EC; --warn:#B4560E; --warn-bg:#FCF0E1;
+    --shadow:0 1px 2px rgba(17,42,69,.05), 0 12px 28px -18px rgba(17,42,69,.28); --radius:16px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Inter,"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.5}
+  h1,h2,h3,p{margin:0}
+  a{color:var(--blue-600);text-decoration:none}
+  a:hover{text-decoration:underline}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  :focus-visible{outline:3px solid #7FB6F0;outline-offset:2px;border-radius:8px}
+  .skip{position:absolute;left:-9999px;top:0;z-index:100;background:#fff;color:var(--blue-700);padding:10px 16px;border-radius:0 0 10px 0}
+  .skip:focus{left:0}
+  .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  .layout{display:grid;grid-template-columns:264px minmax(0,1fr);min-height:100vh}
+
+  .sidebar{background:linear-gradient(180deg,var(--blue-800),var(--blue-900) 55%);color:#fff;display:flex;flex-direction:column;padding:22px 16px 18px;position:sticky;top:0;height:100vh;overflow-y:auto}
+  .brand{display:flex;align-items:center;gap:12px;padding:4px 6px 22px;text-decoration:none;color:#fff}
+  .brand:hover{text-decoration:none}
+  .brand-mark{flex:0 0 42px;width:42px;height:42px}
+  .brand-text{font-size:12.5px;line-height:1.25;letter-spacing:.02em;color:#EAF2FB;text-transform:uppercase;font-weight:600}
+  .brand-text span{display:block;font-size:11px;font-weight:400;letter-spacing:.06em;color:#B9D2EC;text-transform:none;margin-top:3px}
+  .nav-label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#9FBEDD;margin:6px 10px 8px}
+  .nav{display:flex;flex-direction:column;gap:2px}
+  .nav a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;color:#DAE8F7;font-size:14.5px;text-decoration:none;transition:background .16s ease,color .16s ease}
+  .nav a:hover{background:rgba(255,255,255,.09);color:#fff;text-decoration:none}
+  .nav a[aria-current="page"]{background:#fff;color:var(--blue-800);font-weight:600;box-shadow:0 6px 16px -10px rgba(0,0,0,.6)}
+  .nav svg{flex:0 0 18px;width:18px;height:18px;opacity:.9}
+  .nav-second{margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.13)}
+  .nav .count{margin-left:auto;background:rgba(255,255,255,.16);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:2px 7px;min-width:20px;text-align:center}
+  .nav a[aria-current="page"] .count{background:#E8F1FB;color:var(--blue-800)}
+  .side-bottom{margin-top:auto;padding-top:22px}
+  .side-user{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border-radius:12px;padding:10px}
+  .avatar{flex:0 0 36px;width:36px;height:36px;border-radius:50%;background:#fff;color:var(--blue-800);display:grid;place-items:center;font-weight:700;font-size:13px}
+  .side-user b{display:block;font-size:13.5px;font-weight:600;line-height:1.25}
+  .side-user small{color:#AFCBE8;font-size:11.5px}
+  .side-links{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+  .side-links a,.side-links button{color:#AFCBE8;font-size:12.5px;text-decoration:none;padding:2px 4px;text-align:left;align-self:flex-start}
+  .side-links a:hover,.side-links button:hover{color:#fff;text-decoration:underline}
+
+  .topbar{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:12px 28px}
+  .icon-btn{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:var(--ink-soft);transition:background .15s ease}
+  .icon-btn:hover{background:#EDF3FA}
+  .burger{display:none}
+  .search{flex:1;max-width:520px;display:flex;align-items:center;gap:9px;background:#F5F8FC;border:1px solid var(--line);border-radius:11px;padding:0 12px;height:40px;min-width:0}
+  .search:focus-within{border-color:#9CC4EE;box-shadow:0 0 0 3px rgba(20,112,206,.12)}
+  .search svg{flex:0 0 17px;color:var(--muted)}
+  .search input{border:0;background:transparent;outline:none;flex:1;min-width:0;font:inherit;font-size:14px;color:var(--ink)}
+  .search input::placeholder{color:#8BA0B5}
+  .search kbd{font:11px/1 "Segoe UI",sans-serif;color:var(--muted);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:3px 6px;background:#fff}
+  .top-actions{display:flex;align-items:center;gap:6px;margin-left:auto}
+  .badge-btn{position:relative}
+  .badge{position:absolute;top:2px;right:2px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--accent);color:#3A2107;font-size:10.5px;font-weight:700;display:grid;place-items:center;border:2px solid #fff}
+  .top-user{display:flex;align-items:center;gap:9px;padding:4px 8px 4px 4px;border-radius:22px}
+  .top-user:hover{background:#F1F6FC}
+  .top-user .avatar{background:var(--blue-700);color:#fff;width:34px;height:34px;flex-basis:34px}
+  .top-user .who{font-size:13px;line-height:1.15;text-align:left}
+  .top-user .who b{display:block;font-weight:600}
+  .top-user .who small{color:var(--muted);font-size:11.5px}
+
+  .main{padding:28px 32px 40px;min-width:0}
+  .wrap{max-width:1180px;margin:0 auto}
+  .crumb{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);margin-bottom:12px}
+  .crumb a{color:var(--muted)}
+  .crumb span{color:#B6C4D4}
+
+  .hello{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:22px}
+  .hello h1{font-size:clamp(24px,2.4vw,31px);line-height:1.15;letter-spacing:-.02em;font-weight:700}
+  .hello p{color:var(--muted);margin-top:6px;font-size:14.5px}
+  .hello-actions{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:10px;background:#fff;border:1px solid var(--line);color:var(--ink);font-size:14px;font-weight:500;box-shadow:0 1px 1px rgba(18,40,62,.04);transition:border-color .15s ease,background .15s ease,transform .15s ease;text-decoration:none}
+  .btn:hover{border-color:#B9CFE6;background:#FBFDFF;text-decoration:none}
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:var(--blue-700);border-color:var(--blue-700);color:#fff}
+  .btn-primary:hover{background:var(--blue-600);border-color:var(--blue-600)}
+
+  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:2px;text-decoration:none;color:inherit;transition:border-color .15s ease,transform .15s ease}
+  a.kpi:hover{border-color:#BFD6EC;transform:translateY(-1px);text-decoration:none}
+  .kpi .num{font-size:28px;line-height:1.1;font-weight:700;letter-spacing:-.02em}
+  .kpi .lbl{font-size:13.5px;font-weight:600;color:var(--ink-soft)}
+  .kpi .sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .kpi-highlight{background:linear-gradient(135deg,#0B4A8F,#1268C3);border-color:#0B4A8F;color:#fff}
+  .kpi-highlight .lbl{color:#D7E7F8}
+  .kpi-highlight .sub{color:#AFCDEE}
+  .kpi-highlight .num{color:#fff}
+
+  .cols{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:18px;align-items:start}
+  .col{display:flex;flex-direction:column;gap:18px;min-width:0}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .card-head{display:flex;align-items:center;gap:12px;padding:18px 20px 12px}
+  .card-head h2{font-size:16.5px;font-weight:700;letter-spacing:-.01em}
+  .card-head .muted{font-size:12.5px;color:var(--muted);font-weight:400}
+  .card-head .right{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .link-more{font-size:13px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+  .card-body{padding:0 20px 18px}
+
+  .deadline-tabs{display:flex;gap:6px;padding:0 20px 12px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);background:#F7FAFD;color:var(--ink-soft);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:500;transition:background .14s ease,border-color .14s ease,color .14s ease}
+  .chip:hover{background:#EEF5FC;border-color:#C4D8EC}
+  .chip[aria-pressed="true"]{background:var(--blue-700);border-color:var(--blue-700);color:#fff}
+  .chip .n{font-weight:700;margin-left:4px;opacity:.75}
+
+  .dl-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+  .dl{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;padding:13px 20px;border-top:1px solid var(--line-soft)}
+  .dl:first-child{border-top:0}
+  .dl:hover{background:#FAFCFE}
+  .dl-date{text-align:center;line-height:1.05}
+  .dl-date b{display:block;font-size:19px;font-weight:700}
+  .dl-date small{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+  .dl.today .dl-date b,.dl.today .dl-date small{color:var(--blue-700)}
+  .dl-main{min-width:0}
+  .dl-title{font-size:14.5px;font-weight:600;display:block;color:var(--ink);line-height:1.35}
+  .dl-title:hover{color:var(--blue-700)}
+  .dl-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px;font-size:12px;color:var(--muted)}
+  .tag{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:6px;font-size:11.5px;font-weight:600;background:#EEF4FB;color:#2E5B85}
+  .tag.warn{background:var(--warn-bg);color:var(--warn)}
+  .tag.ok{background:var(--ok-bg);color:var(--ok)}
+  .dl-check{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);user-select:none;cursor:pointer;padding:4px 2px;border-radius:8px}
+  .dl-check:hover{color:var(--ink-soft)}
+  .dl-check input{position:absolute;opacity:0;width:1px;height:1px}
+  .box{width:20px;height:20px;border-radius:6px;border:1.8px solid #B9CBDD;background:#fff;display:grid;place-items:center;transition:background .15s ease,border-color .15s ease}
+  .box svg{opacity:0;transform:scale(.6);transition:opacity .15s ease,transform .15s ease}
+  .dl-check input:checked + .box{background:var(--ok);border-color:var(--ok)}
+  .dl-check input:checked + .box svg{opacity:1;transform:scale(1)}
+  .dl-check input:focus-visible + .box{outline:3px solid #7FB6F0;outline-offset:2px}
+  .dl.done .dl-title{color:#8AA0B4;text-decoration:line-through}
+  .dl.done .dl-date{opacity:.55}
+  .dl-note{padding:10px 20px 14px;font-size:12.5px;color:var(--muted);border-top:1px dashed var(--line)}
+
+  .courses-tools{display:flex;gap:10px;flex-wrap:wrap;padding:0 20px 12px;align-items:center}
+  .mini-search{display:flex;align-items:center;gap:8px;background:#F7FAFD;border:1px solid var(--line);border-radius:9px;padding:0 10px;height:36px;min-width:170px;flex:1;max-width:280px}
+  .mini-search:focus-within{border-color:#9CC4EE;box-shadow:0 0 0 3px rgba(20,112,206,.12)}
+  .mini-search input{border:0;background:transparent;outline:none;font:inherit;font-size:13px;width:100%;min-width:0}
+  .mini-search svg{flex:0 0 15px;color:var(--muted)}
+  .course-list{list-style:none;margin:0;padding:0}
+  .course{display:grid;grid-template-columns:38px minmax(0,1fr) 132px 26px;gap:12px;align-items:center;padding:12px 20px;border-top:1px solid var(--line-soft)}
+  .course:first-child{border-top:0}
+  .course:hover{background:#FAFCFE}
+  .course-badge{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:12.5px;font-weight:700;color:#fff;background:linear-gradient(135deg,#1268C3,#0B4A8F)}
+  .course-badge.p{background:linear-gradient(135deg,#2C8A70,#1B6A55)}
+  .course-badge.f{background:linear-gradient(135deg,#C9776A,#A24E42)}
+  .course-main{min-width:0}
+  .course-title{font-size:14px;font-weight:600;color:var(--ink);line-height:1.35;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .course-title:hover{color:var(--blue-700)}
+  .course-meta{font-size:11.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .prog{display:flex;flex-direction:column;gap:5px}
+  .prog-top{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}
+  .prog-top b{color:var(--ink-soft);font-weight:600}
+  .bar{height:6px;border-radius:99px;background:#E8EFF7;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#1470CE,#0B4A8F)}
+  .bar i.done{background:linear-gradient(90deg,#2E9D76,#1B8259)}
+  .bar i.zero{background:#CFDCEA}
+  .go{color:#AFC1D3;display:grid;place-items:center;width:26px;height:26px;border-radius:7px}
+  .go:hover{background:#EDF4FB;color:var(--blue-700)}
+  .courses-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px 16px;border-top:1px solid var(--line-soft);font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+  .empty{padding:26px 20px;color:var(--muted);font-size:13.5px;text-align:center}
+
+  .cal{padding:0 16px 14px}
+  .cal-head{display:flex;align-items:center;justify-content:space-between;padding:0 4px 8px}
+  .cal-head b{font-size:14px}
+  .cal-nav{display:flex;gap:2px}
+  .cal-nav button{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;color:var(--muted)}
+  .cal-nav button:hover{background:#EDF4FB;color:var(--blue-700)}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:12px}
+  .cal-dow{color:#93A8BC;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;padding-bottom:2px}
+  .cal-day{position:relative;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+  .cal-day:hover{background:#EEF5FC}
+  .cal-day.out{color:#C3D1DE}
+  .cal-day.today{background:#EAF3FD;color:var(--blue-700);font-weight:700}
+  .cal-day[aria-pressed="true"]{background:var(--blue-700);color:#fff;font-weight:700}
+  .cal-day .dot{position:absolute;bottom:4px;width:4px;height:4px;border-radius:50%;background:var(--accent)}
+  .cal-day[aria-pressed="true"] .dot{background:#FFD9AB}
+  .cal-note{margin:10px 4px 0;padding:10px 12px;border-radius:10px;background:#F6F9FD;border:1px solid var(--line-soft);font-size:12.5px;color:var(--ink-soft);min-height:44px}
+
+  .passed{width:100%;border-collapse:collapse;font-size:12.5px}
+  .passed th{text-align:left;font-weight:500;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:0 0 8px}
+  .passed td{padding:9px 0;border-top:1px solid var(--line-soft);vertical-align:top}
+  .passed tr:first-child td{border-top:0}
+  .passed .yr{color:var(--muted);white-space:nowrap;padding-right:10px;font-variant-numeric:tabular-nums}
+  .passed .nm{color:var(--ink-soft);line-height:1.35;padding-right:8px}
+  .passed .st{white-space:nowrap;text-align:right;color:var(--ok);font-weight:600;font-size:11.5px}
+
+  .help{background:linear-gradient(160deg,#0B4A8F,#083A6E);border-color:#083A6E;color:#fff}
+  .help .card-head h2{color:#fff}
+  .help .card-body{color:#CFE2F6;font-size:13px;padding-top:2px}
+  .help a{color:#fff;font-weight:600;border-bottom:1px solid rgba(255,255,255,.35)}
+  .help a:hover{text-decoration:none;border-color:#fff}
+  .help p + p{margin-top:8px}
+  .help .phone{color:#fff;font-weight:600}
+  .help .muted-sm{color:#A9C7E6;font-size:11.5px}
+
+  .footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:12px;color:var(--muted)}
+  .footer .sep{color:#C7D4E2}
+  .footer .right{margin-left:auto;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+  .footer button{color:var(--muted);font-size:12px;text-decoration:underline}
+  .footer button:hover{color:var(--blue-700)}
+  .footer a{color:var(--muted)}
+
+  /* Views: page heads and cards */
+  .view[hidden]{display:none}
+  .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:18px}
+  .page-head h1{font-size:clamp(23px,2.2vw,29px);letter-spacing:-.02em;line-height:1.15}
+  .page-head p{color:var(--muted);font-size:14px;margin-top:5px}
+  .page-head .hello-actions{flex-wrap:wrap}
+
+  .grid-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .gcard{display:flex;flex-direction:column;gap:9px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px 18px;transition:border-color .15s ease,transform .15s ease}
+  .gcard:hover{border-color:#BFD6EC;transform:translateY(-1px)}
+  .gcard .top{display:flex;align-items:center;gap:10px}
+  .gcard h3{font-size:14.5px;line-height:1.35;font-weight:600}
+  .gcard h3 a{color:inherit;text-decoration:none}
+  .gcard .meta{font-size:12px;color:var(--muted)}
+  .gcard .prog{margin-top:auto}
+  .gcard .foot{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted)}
+  .status{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:6px;background:#EEF4FB;color:#2E5B85}
+  .status.ok{background:var(--ok-bg);color:var(--ok)}
+  .status.zero{background:#F0F4F9;color:#748799}
+
+  .table-wrap{overflow-x:auto}
+  .data{width:100%;border-collapse:collapse;font-size:13.5px;min-width:520px}
+  .data th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;padding:10px 20px;background:#F7FAFD;border-bottom:1px solid var(--line);white-space:nowrap}
+  .data td{padding:12px 20px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+  .data tr:last-child td{border-bottom:0}
+  .data tbody tr:hover{background:#FAFCFE}
+  .data .num{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted)}
+  .mark{display:inline-grid;place-items:center;min-width:34px;height:26px;padding:0 8px;border-radius:7px;font-weight:700;font-size:13px;background:var(--ok-bg);color:var(--ok)}
+  .mark.mid{background:#FFF3E2;color:#A65A10}
+  .mark.dash{background:#F0F4F9;color:#8395A8;font-weight:600}
+  .grade-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}
+  .grade-sum .kpi .num{font-size:26px}
+
+  .agenda{list-style:none;margin:0;padding:0}
+  .agenda li{display:grid;grid-template-columns:74px minmax(0,1fr);gap:14px;padding:12px 20px;border-top:1px solid var(--line-soft)}
+  .agenda li:first-child{border-top:0}
+  .agenda .when{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.3}
+  .agenda .when b{display:block;color:var(--ink);font-size:13px}
+  .agenda .what{font-size:14px;font-weight:600;line-height:1.35}
+  .agenda .where{font-size:12px;color:var(--muted);margin-top:2px}
+
+  .threads{list-style:none;margin:0;padding:0}
+  .thread{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:12px;padding:14px 20px;border-top:1px solid var(--line-soft);align-items:start}
+  .thread:first-child{border-top:0}
+  .thread:hover{background:#FAFCFE}
+  .thread .avatar{width:38px;height:38px;flex-basis:38px;background:#E8F1FB;color:var(--blue-700);font-size:12px}
+  .thread .from{font-size:13.5px;font-weight:600}
+  .thread .subj{font-size:13.5px;margin-top:1px}
+  .thread .prev{font-size:12px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .thread .when{font-size:11.5px;color:var(--muted);white-space:nowrap;text-align:right}
+  .thread.unread .subj{font-weight:700}
+  .unread-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--blue-500);margin-right:6px;vertical-align:middle}
+
+  dialog{width:min(560px,calc(100vw - 32px));border:0;border-radius:18px;padding:0;box-shadow:0 30px 80px -20px rgba(4,25,48,.55);color:var(--ink)}
+  dialog::backdrop{background:rgba(6,32,58,.5);backdrop-filter:blur(2px)}
+  .dlg-head{display:flex;align-items:flex-start;gap:12px;padding:20px 22px 8px}
+  .dlg-head h2{font-size:18px}
+  .dlg-head p{font-size:13px;color:var(--muted);margin-top:4px}
+  .dlg-close{margin-left:auto;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--muted)}
+  .dlg-close:hover{background:#EFF4FA}
+  .dlg-body{padding:8px 22px 22px;max-height:60vh;overflow:auto}
+  .dlg-body ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+  .dlg-body li{display:grid;grid-template-columns:22px 1fr;gap:9px;font-size:13.5px;color:var(--ink-soft);line-height:1.45}
+  .dlg-body li b{color:var(--ink)}
+  .tick{width:20px;height:20px;border-radius:6px;background:var(--ok-bg);color:var(--ok);display:grid;place-items:center;margin-top:1px}
+  .dlg-foot{padding:0 22px 20px;font-size:11.5px;color:var(--muted)}
+
+  @media (max-width:1180px){
+    .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .cols{grid-template-columns:1fr}
+  }
+  @media (max-width:980px){
+    .layout{grid-template-columns:1fr}
+    .sidebar{position:fixed;left:0;top:0;z-index:60;width:280px;transform:translateX(-100%);transition:transform .22s ease}
+    .sidebar.open{transform:none;box-shadow:0 0 60px rgba(4,25,48,.45)}
+    .burger{display:grid}
+    .top-user .who{display:none}
+    .main{padding:20px 18px 32px}
+    .topbar{padding:10px 14px}
+    .search kbd{display:none}
+  }
+  @media (max-width:760px){
+    .grid-cards{grid-template-columns:1fr}
+    .grade-sum{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:620px){
+    .topbar{gap:8px}
+    .search{min-width:0;padding:0 10px}
+    .top-actions{gap:0}
+    .top-actions .badge-btn[aria-label^="Сообщения"]{display:none}
+    .top-user{padding:3px}
+    .hello h1,.page-head h1{font-size:23px}
+    .card-head{flex-wrap:wrap;row-gap:3px;align-items:baseline}
+    .card-head h2{font-size:16px;line-height:1.25}
+    .card-head .muted{order:3;flex-basis:100%;font-size:12px}
+    .card-head .right{margin-left:auto}
+    .hello-actions{width:100%}
+    .hello-actions .btn{flex:1;justify-content:center}
+    .kpi .num{font-size:24px}
+    .dl{grid-template-columns:46px minmax(0,1fr);row-gap:8px}
+    .dl-check{grid-column:2;justify-self:start}
+    .course{grid-template-columns:34px minmax(0,1fr);row-gap:8px}
+    .course .prog{grid-column:2}
+    .go{display:none}
+    .footer .right{margin-left:0}
+    .grade-sum{grid-template-columns:1fr}
+    .data{min-width:0}
+    .data th,.data td{padding-left:14px;padding-right:14px}
+    .thread{grid-template-columns:34px minmax(0,1fr)}
+    .thread .when{grid-column:2;text-align:left}
+  }
+  .scrim{position:fixed;inset:0;background:rgba(6,32,58,.42);z-index:50;opacity:0;pointer-events:none;transition:opacity .2s ease}
+  .scrim.show{opacity:1;pointer-events:auto}
+  .demo-strip{background:#FFF4E5;border-bottom:1px solid #F0DCC0;color:#7A4A0E;font-size:12px;line-height:1.4;padding:6px 28px;text-align:center}
+  .demo-strip b{font-weight:700}
+  @media (max-width:620px){.demo-strip{padding:6px 14px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#maincontent">Перейти к основному содержанию</a>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="Главная навигация">
+    <a class="brand" href="#/">
+      <svg class="brand-mark" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <path d="M24 3 43 12v13c0 10.5-7.8 18.3-19 21C12.8 43.3 5 35.5 5 25V12L24 3Z" fill="#fff" opacity=".12"/>
+        <path d="M24 5.5 41 13.5v11.6c0 9.6-7 16.8-17 19.4-10-2.6-17-9.8-17-19.4V13.5L24 5.5Z" stroke="#CFE2F6" stroke-width="1.4"/>
+        <path d="M16 18h16M16 24h7M25 24h7M16 30h7M25 30h7" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+      <div class="brand-text">Сургутский<br>государственный<br>педагогический<span>ЭИОС · личный кабинет</span></div>
+    </a>
+
+    <div class="nav-label">Учёба</div>
+    <nav class="nav" aria-label="Учёба">
+      <a href="#/" data-view="home" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
+        Личный кабинет
+      </a>
+      <a href="#/courses" data-view="courses">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5v-13ZM13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13V4Z"/></svg>
+        Мои курсы
+      </a>
+      <a href="#/grades" data-view="grades">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 19V5m0 14h16M8 15V9m4 6V6m4 9v-4"/></svg>
+        Оценки
+      </a>
+      <a href="#/calendar" data-view="calendar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>
+        Календарь
+      </a>
+      <a href="#/messages" data-view="messages">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.6 9.6 0 0 1-2.8-.4L4 21l1.5-4.4A8.2 8.2 0 0 1 3 11.5C3 6.8 7 3 12 3s9 3.8 9 8.5Z"/></svg>
+        Сообщения
+        <span class="count">1</span>
+      </a>
+    </nav>
+
+    <div class="nav-second">
+      <div class="nav-label" style="margin-top:0">Сервисы</div>
+      <nav class="nav" aria-label="Сервисы">
+        <a href="#/courses" data-view="courses">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg>
+          Прогресс
+        </a>
+        <a href="#/messages" data-view="messages">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5v-9Z"/><path d="M4 8h16"/></svg>
+          Файлы
+        </a>
+      </nav>
+    </div>
+
+    <div class="side-bottom">
+      <div class="side-user">
+        <div class="avatar">КН</div>
+        <div>
+          <b>Коваленко Никита</b>
+          <small>Б-3071 · 4 курс</small>
+        </div>
+      </div>
+      <div class="side-links">
+        <a href="#/">Профиль и редактирование данных</a>
+        <a href="#/courses">Запросить курс</a>
+        <button type="button" id="aboutBtn2">Что изменилось в макете</button>
+        <a href="#/">Выход</a>
+      </div>
+    </div>
+  </aside>
+
+  <div class="scrim" id="scrim"></div>
+
+  <div class="main">
+    <div class="demo-strip" role="note"><b>Демонстрационный макет.</b> Это концепт интерфейса, а не официальный сайт СурГПУ. Данные вымышленные.</div>
+    <header class="topbar">
+      <button class="icon-btn burger" id="burger" aria-label="Открыть меню" aria-expanded="false" aria-controls="sidebar">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+
+      <div class="search" role="search">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+        <input id="search" type="search" placeholder="Поиск по курсам, заданиям и файлам" aria-label="Поиск по порталу">
+        <kbd aria-hidden="true">/</kbd>
+      </div>
+
+      <div class="top-actions">
+        <a class="icon-btn badge-btn" href="#/calendar" aria-label="Уведомления: 14 новых">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg>
+          <span class="badge">14</span>
+        </a>
+        <a class="icon-btn badge-btn" href="#/messages" aria-label="Сообщения: 1 новое">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.6 9.6 0 0 1-2.8-.4L4 21l1.5-4.4A8.2 8.2 0 0 1 3 11.5C3 6.8 7 3 12 3s9 3.8 9 8.5Z"/></svg>
+          <span class="badge">1</span>
+        </a>
+        <a class="top-user" href="#/" aria-label="Профиль Коваленко Никиты Владимировича">
+          <span class="avatar">КН</span>
+          <span class="who"><b>Никита Коваленко</b><small>Б-3071</small></span>
+        </a>
+      </div>
+    </header>
+
+    <main id="maincontent">
+      <div class="wrap">
+        <nav class="crumb" aria-label="Хлебные крошки">
+          <a href="#/">Портал</a><span>/</span><span id="crumbNow" aria-current="page">Личный кабинет</span>
+        </nav>
+
+        <!-- HOME -->
+        <section class="view" id="view-home" aria-labelledby="hello-title">
+          <div class="hello">
+            <div>
+              <h1 id="hello-title">Здравствуйте, Никита Владимирович</h1>
+              <p>Понедельник, 14 декабря · группа Б-3071 · 2026/27 учебный год</p>
+            </div>
+            <div class="hello-actions">
+              <a class="btn btn-primary" href="#/courses">Мои курсы</a>
+              <a class="btn" href="#/calendar">Сдать на неделе</a>
+            </div>
+          </div>
+
+          <section class="kpis" aria-label="Сводка">
+            <a class="kpi" href="#/courses">
+              <span class="num">26</span><span class="lbl">Курсы</span><span class="sub">в 2026/27 учебном году</span>
+            </a>
+            <a class="kpi kpi-highlight" href="#/calendar">
+              <span class="num" id="kpiWeek">4</span><span class="lbl">На этой неделе</span><span class="sub">сдать до 20 декабря</span>
+            </a>
+            <a class="kpi" href="#/calendar">
+              <span class="num">10</span><span class="lbl">Задания</span><span class="sub">с открытым сроком</span>
+            </a>
+            <a class="kpi" href="#/messages">
+              <span class="num">1</span><span class="lbl">Сообщения</span><span class="sub">непрочитанное</span>
+            </a>
+          </section>
+
+          <div class="cols">
+            <div class="col">
+              <section class="card" id="deadlines" aria-labelledby="dl-title">
+                <div class="card-head">
+                  <h2 id="dl-title">Сдать на этой неделе</h2>
+                  <span class="muted" id="dlCount">4 из 4 не сдано</span>
+                  <div class="right"><a class="link-more" href="#/calendar">Все задания
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></a></div>
+                </div>
+                <div class="deadline-tabs" role="group" aria-label="Тип работы">
+                  <button class="chip" data-type="all" aria-pressed="true">Все <span class="n">4</span></button>
+                  <button class="chip" data-type="Задание" aria-pressed="false">Задания <span class="n">3</span></button>
+                  <button class="chip" data-type="Тест" aria-pressed="false">Тесты <span class="n">1</span></button>
+                </div>
+                <ul class="dl-list">
+                  <li class="dl today" data-type="Задание">
+                    <div class="dl-date"><b>14</b><small>пн</small></div>
+                    <div class="dl-main">
+                      <a class="dl-title" href="#/courses">Сравнительная характеристика правовых систем мира</a>
+                      <div class="dl-meta"><span class="tag warn">Сегодня, 18:00</span><span>Правовая система России</span></div>
+                    </div>
+                    <label class="dl-check"><input type="checkbox" data-deadline><span class="box" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2"><path d="m5 12.5 4.5 4.5L19 7"/></svg></span><span class="check-text">сдано</span></label>
+                  </li>
+                  <li class="dl" data-type="Задание">
+                    <div class="dl-date"><b>15</b><small>вт</small></div>
+                    <div class="dl-main">
+                      <a class="dl-title" href="#/courses">Разработка контрольной работы по обществознанию, 10–11 кл.</a>
+                      <div class="dl-meta"><span class="tag">Завтра</span><span>Методика обучения обществознанию</span></div>
+                    </div>
+                    <label class="dl-check"><input type="checkbox" data-deadline><span class="box" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2"><path d="m5 12.5 4.5 4.5L19 7"/></svg></span><span class="check-text">сдано</span></label>
+                  </li>
+                  <li class="dl" data-type="Задание">
+                    <div class="dl-date"><b>17</b><small>чт</small></div>
+                    <div class="dl-main">
+                      <a class="dl-title" href="#/courses">Технологическая карта урока по финансовой грамотности (ФГОС)</a>
+                      <div class="dl-meta"><span class="tag">3 дня</span><span>Преподавание основ финансовой грамотности</span></div>
+                    </div>
+                    <label class="dl-check"><input type="checkbox" data-deadline><span class="box" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2"><path d="m5 12.5 4.5 4.5L19 7"/></svg></span><span class="check-text">сдано</span></label>
+                  </li>
+                  <li class="dl" data-type="Тест">
+                    <div class="dl-date"><b>19</b><small>сб</small></div>
+                    <div class="dl-main">
+                      <a class="dl-title" href="#/courses">Итоговый тест: история России XVII–XVIII вв.</a>
+                      <div class="dl-meta"><span class="tag">5 дней</span><span>История России XVII–XVIII вв.</span></div>
+                    </div>
+                    <label class="dl-check"><input type="checkbox" data-deadline><span class="box" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2"><path d="m5 12.5 4.5 4.5L19 7"/></svg></span><span class="check-text">сдано</span></label>
+                  </li>
+                </ul>
+                <div class="dl-note">Отметка «сдано» помогает не потерять уже отправленную работу — статус проверки появится в курсе.</div>
+              </section>
+
+              <section class="card" aria-labelledby="courses-title">
+                <div class="card-head">
+                  <h2 id="courses-title">Мои курсы</h2>
+                  <span class="muted" id="courseCount">10 из 26</span>
+                  <div class="right"><a class="link-more" href="#/courses">Все курсы
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></a></div>
+                </div>
+                <div class="courses-tools">
+                  <div class="mini-search">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+                    <input id="courseSearch" type="search" placeholder="Найти курс" aria-label="Поиск по моим курсам">
+                  </div>
+                  <div role="group" aria-label="Фильтр курсов" style="display:flex;gap:6px;flex-wrap:wrap">
+                    <button class="chip" data-filter="all" aria-pressed="true">Все</button>
+                    <button class="chip" data-filter="2026/27" aria-pressed="false">2026/27</button>
+                    <button class="chip" data-filter="Практика" aria-pressed="false">Практики</button>
+                    <button class="chip" data-filter="ФТД" aria-pressed="false">ФТД</button>
+                  </div>
+                </div>
+                <ul class="course-list" id="courseList">
+                  <li class="course" data-cat="2026/27" data-name="правовая система россии">
+                    <div class="course-badge">ПС</div>
+                    <div class="course-main"><a class="course-title" href="#/courses">Правовая система России</a><div class="course-meta">2026/27 · доц. Е. П. Шульга</div></div>
+                    <div class="prog"><div class="prog-top"><b>12%</b><span>в процессе</span></div><div class="bar"><i style="width:12%"></i></div></div>
+                    <span class="go" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></span>
+                  </li>
+                  <li class="course" data-cat="2026/27" data-name="методика обучения обществознанию">
+                    <div class="course-badge">МО</div>
+                    <div class="course-main"><a class="course-title" href="#/courses">Методика обучения обществознанию</a><div class="course-meta">2026/27 · доц. И. В. Кравцова</div></div>
+                    <div class="prog"><div class="prog-top"><b>35%</b><span>в процессе</span></div><div class="bar"><i style="width:35%"></i></div></div>
+                    <span class="go" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></span>
+                  </li>
+                  <li class="course" data-cat="2026/27" data-name="история россии xvii–xviii вв.">
+                    <div class="course-badge">ИР</div>
+                    <div class="course-main"><a class="course-title" href="#/courses">История России XVII–XVIII вв.</a><div class="course-meta">2026/27 · проф. А. Н. Белова</div></div>
+                    <div class="prog"><div class="prog-top"><b>68%</b><span>в процессе</span></div><div class="bar"><i style="width:68%"></i></div></div>
+                    <span class="go" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></span>
+                  </li>
+                  <li class="course" data-cat="2026/27" data-name="новая история стран европы и америки">
+                    <div class="course-badge">НИ</div>
+                    <div class="course-main"><a class="course-title" href="#/courses">Новая история стран Европы и Америки</a><div class="course-meta">2026/27 · доц. С. А. Гринько</div></div>
+                    <div class="prog"><div class="prog-top"><b>24%</b><span>в процессе</span></div><div class="bar"><i style="width:24%"></i></div></div>
+                    <span class="go" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></span>
+                  </li>
+                  <li class="course" data-cat="2026/27" data-name="оценивание результатов обучения">
+                    <div class="course-badge">ОР</div>
+                    <div class="course-main"><a class="course-title" href="#/courses">Оценивание результатов обучения</a><div class="course-meta">2026/27 · ст. преп. Н. С. Гордеева</div></div>
+                    <div class="prog"><div class="prog-top"><b>—</b><span>не начат</span></div><div class="bar"><i class="zero" style="width:0%"></i></div></div>
+                    <span class="go" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></span>
+                  </li>
+                  <li class="course" data-cat="2026/27" data-name="основы социального государства и гражданского общества">
+                    <div class="course-badge">ОГ</div>
+                    <div class="course-main"><a class="course-title" href="#/courses">Основы социального государства и гражданского общества</a><div class="course-meta">2026/27 · доц. В. В. Дьяченко</div></div>
+                    <div class="prog"><div class="prog-top"><b>8%</b><span>в процессе</span></div><div class="bar"><i style="width:8%"></i></div></div>
+                    <span class="go" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></span>
+                  </li>
+                  <li class="course" data-cat="Практика" data-name="педагогическая практика обществознание">
+                    <div class="course-badge p">ПП</div>
+                    <div class="course-main"><a class="course-title" href="#/courses">Педагогическая практика (Обществознание)</a><div class="course-meta">Практика · 2026/27 · руководитель О. Ю. Мельник</div></div>
+                    <div class="prog"><div class="prog-top"><b>—</b><span>не начат</span></div><div class="bar"><i class="zero" style="width:0%"></i></div></div>
+                    <span class="go" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></span>
+                  </li>
+                  <li class="course" data-cat="2026/27" data-name="дв историческая география">
+                    <div class="course-badge">ИГ</div>
+                    <div class="course-main"><a class="course-title" href="#/courses">ДВ: Историческая география</a><div class="course-meta">2026/27 · доц. Р. Р. Саитов</div></div>
+                    <div class="prog"><div class="prog-top"><b>41%</b><span>в процессе</span></div><div class="bar"><i style="width:41%"></i></div></div>
+                    <span class="go" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></span>
+                  </li>
+                  <li class="course" data-cat="2025/26" data-name="технология и организация воспитательных практик">
+                    <div class="course-badge p">ТО</div>
+                    <div class="course-main"><a class="course-title" href="#/courses">Технология и организация воспитательных практик</a><div class="course-meta">2025/26 · доц. М. А. Тарасова</div></div>
+                    <div class="prog"><div class="prog-top"><b>100%</b><span>завершён</span></div><div class="bar"><i class="done" style="width:100%"></i></div></div>
+                    <span class="go" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></span>
+                  </li>
+                  <li class="course" data-cat="ФТД" data-name="фтд первая помощь">
+                    <div class="course-badge f">ПП</div>
+                    <div class="course-main"><a class="course-title" href="#/courses">ФТД: Первая помощь</a><div class="course-meta">ФТД · 2025/26 · преп. Д. К. Асланов</div></div>
+                    <div class="prog"><div class="prog-top"><b>100%</b><span>завершён</span></div><div class="bar"><i class="done" style="width:100%"></i></div></div>
+                    <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></span>
+                  </li>
+                </ul>
+                <div class="empty" id="courseEmpty" hidden>Ничего не найдено. Измените запрос или фильтр.</div>
+                <div class="courses-foot">
+                  <span>Показаны курсы с активностью за этот семестр</span>
+                  <a class="link-more" href="#/courses">Все курсы и история обучения
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></a>
+                </div>
+              </section>
+            </div>
+
+            <div class="col">
+              <section class="card" aria-labelledby="cal-title">
+                <div class="card-head">
+                  <h2 id="cal-title">Календарь</h2>
+                  <div class="right">
+                    <div class="cal-nav">
+                      <button type="button" aria-label="Предыдущий месяц"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 6-6 6 6 6"/></svg></button>
+                      <button type="button" aria-label="Следующий месяц"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></button>
+                    </div>
+                  </div>
+                </div>
+                <div class="cal" data-cal="mini">
+                  <div class="cal-head"><b>Декабрь 2026</b><span class="muted" style="font-size:11.5px">4 события</span></div>
+                  <div class="cal-grid" role="group" aria-label="Декабрь 2026">
+                    <span class="cal-dow">пн</span><span class="cal-dow">вт</span><span class="cal-dow">ср</span><span class="cal-dow">чт</span><span class="cal-dow">пт</span><span class="cal-dow">сб</span><span class="cal-dow">вс</span>
+                    <button class="cal-day out" type="button" disabled>30</button>
+                    <button class="cal-day" type="button" data-day="1">1</button><button class="cal-day" type="button" data-day="2">2</button><button class="cal-day" type="button" data-day="3">3</button><button class="cal-day" type="button" data-day="4">4</button><button class="cal-day" type="button" data-day="5">5</button><button class="cal-day" type="button" data-day="6">6</button>
+                    <button class="cal-day" type="button" data-day="7">7</button><button class="cal-day" type="button" data-day="8">8</button><button class="cal-day" type="button" data-day="9">9</button><button class="cal-day" type="button" data-day="10">10</button><button class="cal-day" type="button" data-day="11">11</button><button class="cal-day" type="button" data-day="12">12</button><button class="cal-day" type="button" data-day="13">13</button>
+                    <button class="cal-day today" type="button" data-day="14" aria-pressed="true">14<span class="dot"></span></button>
+                    <button class="cal-day" type="button" data-day="15">15<span class="dot"></span></button><button class="cal-day" type="button" data-day="16">16</button>
+                    <button class="cal-day" type="button" data-day="17">17<span class="dot"></span></button><button class="cal-day" type="button" data-day="18">18</button>
+                    <button class="cal-day" type="button" data-day="19">19<span class="dot"></span></button>
+                    <button class="cal-day" type="button" data-day="20">20</button><button class="cal-day" type="button" data-day="21">21</button><button class="cal-day" type="button" data-day="22">22</button><button class="cal-day" type="button" data-day="23">23</button><button class="cal-day" type="button" data-day="24">24</button><button class="cal-day" type="button" data-day="25">25</button><button class="cal-day" type="button" data-day="26">26</button><button class="cal-day" type="button" data-day="27">27</button><button class="cal-day" type="button" data-day="28">28</button><button class="cal-day" type="button" data-day="29">29</button><button class="cal-day" type="button" data-day="30">30</button><button class="cal-day" type="button" data-day="31">31</button>
+                    <button class="cal-day out" type="button" disabled>1</button><button class="cal-day out" type="button" disabled>2</button><button class="cal-day out" type="button" disabled>3</button>
+                  </div>
+                  <p class="cal-note" id="calNote" aria-live="polite"><b>Сегодня, 14 декабря:</b> сравнение правовых систем мира — до 18:00.</p>
+                </div>
+              </section>
+
+              <section class="card" aria-labelledby="passed-title">
+                <div class="card-head"><h2 id="passed-title">Пройденные курсы</h2></div>
+                <div class="card-body" style="padding-top:0">
+                  <table class="passed">
+                    <caption class="visually-hidden">Завершённые дисциплины</caption>
+                    <thead><tr><th scope="col">Год</th><th scope="col">Дисциплина</th><th scope="col" style="text-align:right">Аттестация</th></tr></thead>
+                    <tbody>
+                      <tr><td class="yr">2023/24</td><td class="nm">Основы российской государственности</td><td class="st">Зачёт</td></tr>
+                      <tr><td class="yr">2024/25</td><td class="nm">ФТД: Великая Отечественная война: без срока давности</td><td class="st">Зачёт</td></tr>
+                      <tr><td class="yr">Б-3071</td><td class="nm">Нормативно-методические документы</td><td class="st">Зачёт</td></tr>
+                    </tbody>
+                  </table>
+                  <div style="margin-top:12px"><a class="link-more" href="#/courses">Все пройденные курсы
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></a></div>
+                </div>
+              </section>
+
+              <section class="card help" aria-labelledby="help-title">
+                <div class="card-head"><h2 id="help-title">Нужна помощь?</h2></div>
+                <div class="card-body">
+                  <p><a href="mailto:helpdesk@surgpu.ru">helpdesk@surgpu.ru</a> — вопросы по работе портала.</p>
+                  <p><span class="phone">+7 (3462) 77-40-70</span>, доб. 171 — техподдержка.<br><span class="muted-sm">доб. 235 — по вопросам ДПО</span></p>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <!-- COURSES -->
+        <section class="view" id="view-courses" aria-labelledby="courses-h1" hidden>
+          <div class="page-head">
+            <div>
+              <h1 id="courses-h1">Мои курсы</h1>
+              <p>2026/27 учебный год · 26 курсов, из них 10 с активностью за семестр</p>
+            </div>
+            <div class="hello-actions">
+              <a class="btn" href="#/grades">Оценки</a>
+              <a class="btn btn-primary" href="#/calendar">Дедлайны</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="courses-tools" style="padding-top:16px">
+              <div class="mini-search" style="max-width:320px">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+                <input id="courseSearchAll" type="search" placeholder="Найти курс по названию" aria-label="Поиск по всем курсам">
+              </div>
+              <div role="group" aria-label="Фильтр по типу" style="display:flex;gap:6px;flex-wrap:wrap">
+                <button class="chip" data-cfilter="all" aria-pressed="true">Все</button>
+                <button class="chip" data-cfilter="2026/27" aria-pressed="false">2026/27</button>
+                <button class="chip" data-cfilter="2025/26" aria-pressed="false">2025/26</button>
+                <button class="chip" data-cfilter="Практика" aria-pressed="false">Практики</button>
+                <button class="chip" data-cfilter="ФТД" aria-pressed="false">ФТД</button>
+              </div>
+              <span class="muted" style="margin-left:auto;font-size:12.5px;color:var(--muted)" id="courseCountAll">16 из 26</span>
+            </div>
+            <div class="grid-cards" id="courseGrid" style="padding:0 20px 20px">
+              <article class="gcard" data-cat="2026/27" data-name="правовая система россии">
+                <div class="top"><div class="course-badge">ПС</div><div><h3><a href="#/courses">Правовая система России</a></h3><div class="meta">2026/27 · доц. Е. П. Шульга</div></div></div>
+                <div class="prog"><div class="prog-top"><b>12%</b><span>в процессе</span></div><div class="bar"><i style="width:12%"></i></div></div>
+                <div class="foot"><span>3 задания на неделе</span><span class="status">в процессе</span></div>
+              </article>
+              <article class="gcard" data-cat="2026/27" data-name="методика обучения обществознанию">
+                <div class="top"><div class="course-badge">МО</div><div><h3><a href="#/courses">Методика обучения обществознанию</a></h3><div class="meta">2026/27 · доц. И. В. Кравцова</div></div></div>
+                <div class="prog"><div class="prog-top"><b>35%</b><span>в процессе</span></div><div class="bar"><i style="width:35%"></i></div></div>
+                <div class="foot"><span>1 задание на неделе</span><span class="status">в процессе</span></div>
+              </article>
+              <article class="gcard" data-cat="2026/27" data-name="история россии xvii–xviii вв.">
+                <div class="top"><div class="course-badge">ИР</div><div><h3><a href="#/courses">История России XVII–XVIII вв.</a></h3><div class="meta">2026/27 · проф. А. Н. Белова</div></div></div>
+                <div class="prog"><div class="prog-top"><b>68%</b><span>в процессе</span></div><div class="bar"><i style="width:68%"></i></div></div>
+                <div class="foot"><span>Итоговый тест 19 декабря</span><span class="status">в процессе</span></div>
+              </article>
+              <article class="gcard" data-cat="2026/27" data-name="новая история стран европы и америки">
+                <div class="top"><div class="course-badge">НИ</div><div><h3><a href="#/courses">Новая история стран Европы и Америки</a></h3><div class="meta">2026/27 · доц. С. А. Гринько</div></div></div>
+                <div class="prog"><div class="prog-top"><b>24%</b><span>в процессе</span></div><div class="bar"><i style="width:24%"></i></div></div>
+                <div class="foot"><span>2 задания</span><span class="status">в процессе</span></div>
+              </article>
+              <article class="gcard" data-cat="2026/27" data-name="оценивание результатов обучения">
+                <div class="top"><div class="course-badge">ОР</div><div><h3><a href="#/courses">Оценивание результатов обучения</a></h3><div class="meta">2026/27 · ст. преп. Н. С. Гордеева</div></div></div>
+                <div class="prog"><div class="prog-top"><b>—</b><span>не начат</span></div><div class="bar"><i class="zero" style="width:0%"></i></div></div>
+                <div class="foot"><span>Материалы открыты</span><span class="status zero">не начат</span></div>
+              </article>
+              <article class="gcard" data-cat="2026/27" data-name="основы социального государства и гражданского общества">
+                <div class="top"><div class="course-badge">ОГ</div><div><h3><a href="#/courses">Основы социального государства и гражданского общества</a></h3><div class="meta">2026/27 · доц. В. В. Дьяченко</div></div></div>
+                <div class="prog"><div class="prog-top"><b>8%</b><span>в процессе</span></div><div class="bar"><i style="width:8%"></i></div></div>
+                <div class="foot"><span>1 задание</span><span class="status">в процессе</span></div>
+              </article>
+              <article class="gcard" data-cat="2026/27" data-name="дв историческая география">
+                <div class="top"><div class="course-badge">ИГ</div><div><h3><a href="#/courses">ДВ: Историческая география</a></h3><div class="meta">2026/27 · доц. Р. Р. Саитов</div></div></div>
+                <div class="prog"><div class="prog-top"><b>41%</b><span>в процессе</span></div><div class="bar"><i style="width:41%"></i></div></div>
+                <div class="foot"><span>2 задания</span><span class="status">в процессе</span></div>
+              </article>
+              <article class="gcard" data-cat="2026/27" data-name="дв работа с документацией в школе">
+                <div class="top"><div class="course-badge">РД</div><div><h3><a href="#/courses">ДВ: Работа с документацией в школе</a></h3><div class="meta">2026/27 · доц. Т. П. Ильина</div></div></div>
+                <div class="prog"><div class="prog-top"><b>—</b><span>не начат</span></div><div class="bar"><i class="zero" style="width:0%"></i></div></div>
+                <div class="foot"><span>Материалы открыты</span><span class="status zero">не начат</span></div>
+              </article>
+              <article class="gcard" data-cat="2026/27" data-name="преподавание основ финансовой грамотности">
+                <div class="top"><div class="course-badge">ФГ</div><div><h3><a href="#/courses">Преподавание основ финансовой грамотности</a></h3><div class="meta">2026/27 · доц. Л. М. Астахова</div></div></div>
+                <div class="prog"><div class="prog-top"><b>52%</b><span>в процессе</span></div><div class="bar"><i style="width:52%"></i></div></div>
+                <div class="foot"><span>2 задания на неделе</span><span class="status">в процессе</span></div>
+              </article>
+              <article class="gcard" data-cat="Практика" data-name="педагогическая практика обществознание">
+                <div class="top"><div class="course-badge p">ПП</div><div><h3><a href="#/courses">Педагогическая практика (Обществознание)</a></h3><div class="meta">Практика · 2026/27 · О. Ю. Мельник</div></div></div>
+                <div class="prog"><div class="prog-top"><b>—</b><span>не начат</span></div><div class="bar"><i class="zero" style="width:0%"></i></div></div>
+                <div class="foot"><span>Старт 12 января</span><span class="status zero">не начат</span></div>
+              </article>
+              <article class="gcard" data-cat="Практика" data-name="научно-исследовательская работа">
+                <div class="top"><div class="course-badge p">НИ</div><div><h3><a href="#/courses">Практика: Научно-исследовательская работа</a></h3><div class="meta">Практика · 2026/27 · проф. А. Н. Белова</div></div></div>
+                <div class="prog"><div class="prog-top"><b>30%</b><span>в процессе</span></div><div class="bar"><i style="width:30%"></i></div></div>
+                <div class="foot"><span>Дневник практики</span><span class="status">в процессе</span></div>
+              </article>
+              <article class="gcard" data-cat="2025/26" data-name="технология и организация воспитательных практик">
+                <div class="top"><div class="course-badge p">ТО</div><div><h3><a href="#/courses">Технология и организация воспитательных практик</a></h3><div class="meta">2025/26 · доц. М. А. Тарасова</div></div></div>
+                <div class="prog"><div class="prog-top"><b>100%</b><span>завершён</span></div><div class="bar"><i class="done" style="width:100%"></i></div></div>
+                <div class="foot"><span>Зачёт получен</span><span class="status ok">завершён</span></div>
+              </article>
+              <article class="gcard" data-cat="ФТД" data-name="фтд первая помощь">
+                <div class="top"><div class="course-badge f">ПП</div><div><h3><a href="#/courses">ФТД: Первая помощь</a></h3><div class="meta">ФТД · 2025/26 · Д. К. Асланов</div></div></div>
+                <div class="prog"><div class="prog-top"><b>100%</b><span>завершён</span></div><div class="bar"><i class="done" style="width:100%"></i></div></div>
+                <div class="foot"><span>Зачёт получен</span><span class="status ok">завершён</span></div>
+              </article>
+              <article class="gcard" data-cat="ФТД" data-name="фтд великая отечественная война">
+                <div class="top"><div class="course-badge f">ВО</div><div><h3><a href="#/courses">ФТД: Великая Отечественная война: без срока давности</a></h3><div class="meta">ФТД · 2024/25 · Л. П. Малахова</div></div></div>
+                <div class="prog"><div class="prog-top"><b>100%</b><span>завершён</span></div><div class="bar"><i class="done" style="width:100%"></i></div></div>
+                <div class="foot"><span>Зачёт получен</span><span class="status ok">завершён</span></div>
+              </article>
+              <article class="gcard" data-cat="2025/26" data-name="основы российской государственности">
+                <div class="top"><div class="course-badge">ОС</div><div><h3><a href="#/courses">Основы российской государственности</a></h3><div class="meta">2023/24 · Е. П. Шульга</div></div></div>
+                <div class="prog"><div class="prog-top"><b>100%</b><span>завершён</span></div><div class="bar"><i class="done" style="width:100%"></i></div></div>
+                <div class="foot"><span>Зачёт получен</span><span class="status ok">завершён</span></div>
+              </article>
+              <article class="gcard" data-cat="2025/26" data-name="экономическая теория">
+                <div class="top"><div class="course-badge">ЭТ</div><div><h3><a href="#/courses">Экономическая теория</a></h3><div class="meta">2025/26 · доц. Н. Г. Панова</div></div></div>
+                <div class="prog"><div class="prog-top"><b>74%</b><span>в процессе</span></div><div class="bar"><i style="width:74%"></i></div></div>
+                <div class="foot"><span>1 задание</span><span class="status">в процессе</span></div>
+              </article>
+            </div>
+            <div class="empty" id="courseEmptyAll" hidden>Ничего не найдено. Измените запрос или фильтр.</div>
+            <div class="courses-foot">
+              <span>16 из 26 курсов показаны в макете</span>
+              <a class="link-more" href="#/">На главную
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></a>
+            </div>
+          </div>
+        </section>
+
+        <!-- GRADES -->
+        <section class="view" id="view-grades" aria-labelledby="grades-h1" hidden>
+          <div class="page-head">
+            <div>
+              <h1 id="grades-h1">Оценки</h1>
+              <p>Итоговая аттестация по дисциплинам · обновлено 12 декабря</p>
+            </div>
+            <div class="hello-actions"><a class="btn" href="#/courses">Курсы</a></div>
+          </div>
+
+          <div class="grade-sum">
+            <div class="kpi"><span class="num">4,5</span><span class="lbl">Средний балл</span><span class="sub">по экзаменам за год</span></div>
+            <div class="kpi"><span class="num">5</span><span class="lbl">Зачёт</span><span class="sub">без оценки</span></div>
+            <div class="kpi kpi-highlight"><span class="num">0</span><span class="lbl">Задолженности</span><span class="sub">всё закрыто</span></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>Ведомость</h2><span class="muted">2026/27 и 2025/26</span>
+              <div class="right"><a class="link-more" href="#/courses">Прогресс по курсам</a></div>
+            </div>
+            <div class="table-wrap">
+              <table class="data">
+                <caption class="visually-hidden">Оценки по дисциплинам</caption>
+                <thead><tr><th scope="col">Дисциплина</th><th scope="col">Период</th><th scope="col">Аттестация</th><th scope="col" style="text-align:right">Результат</th></tr></thead>
+                <tbody>
+                  <tr><td>История России XVII–XVIII вв.</td><td class="num">2026/27 · 1 сем.</td><td>Экзамен</td><td style="text-align:right"><span class="mark">5</span></td></tr>
+                  <tr><td>Методика обучения обществознанию</td><td class="num">2026/27 · 1 сем.</td><td>Зачёт</td><td style="text-align:right"><span class="mark">Зачёт</span></td></tr>
+                  <tr><td>Правовая система России</td><td class="num">2026/27 · 1 сем.</td><td>Экзамен</td><td style="text-align:right"><span class="mark mid">4</span></td></tr>
+                  <tr><td>Новая история стран Европы и Америки</td><td class="num">2026/27 · 1 сем.</td><td>Зачёт</td><td style="text-align:right"><span class="mark">Зачёт</span></td></tr>
+                  <tr><td>Оценивание результатов обучения</td><td class="num">2026/27 · 1 сем.</td><td>Зачёт</td><td style="text-align:right"><span class="mark dash">—</span></td></tr>
+                  <tr><td>Технология и организация воспитательных практик</td><td class="num">2025/26</td><td>Зачёт</td><td style="text-align:right"><span class="mark">Зачёт</span></td></tr>
+                  <tr><td>ФТД: Первая помощь</td><td class="num">2025/26</td><td>Зачёт</td><td style="text-align:right"><span class="mark">Зачёт</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="courses-foot"><span>Оценки выставляет преподаватель — изменения появляются в течение суток</span><a class="link-more" href="#/calendar">Календарь аттестации</a></div>
+          </div>
+        </section>
+
+        <!-- CALENDAR -->
+        <section class="view" id="view-calendar" aria-labelledby="calendar-h1" hidden>
+          <div class="page-head">
+            <div>
+              <h1 id="calendar-h1">Календарь</h1>
+              <p>Декабрь 2026 · 7 событий, 4 работы на этой неделе</p>
+            </div>
+            <div class="hello-actions"><a class="btn btn-primary" href="#/">К дедлайнам недели</a></div>
+          </div>
+
+          <div class="cols">
+            <div class="col">
+              <section class="card" aria-labelledby="cal-dl-title">
+                <div class="card-head"><h2 id="cal-dl-title">События декабря</h2><span class="muted">по возрастанию срока</span></div>
+                <ul class="agenda">
+                  <li><div class="when"><b>14 дек</b>пн, 18:00</div><div><div class="what">Сравнительная характеристика правовых систем мира</div><div class="where">Правовая система России · задание</div></div></li>
+                  <li><div class="when"><b>15 дек</b>вт, 23:59</div><div><div class="what">Контрольная работа по обществознанию, 10–11 кл.</div><div class="where">Методика обучения обществознанию · задание</div></div></li>
+                  <li><div class="when"><b>17 дек</b>чт, 12:00</div><div><div class="what">Технологическая карта урока по финансовой грамотности</div><div class="where">Преподавание основ финансовой грамотности · задание</div></div></li>
+                  <li><div class="when"><b>19 дек</b>сб, 20:00</div><div><div class="what">Итоговый тест по истории России XVII–XVIII вв.</div><div class="where">История России XVII–XVIII вв. · тест</div></div></li>
+                  <li><div class="when"><b>24 дек</b>чт</div><div><div class="what">Дневники практики: загрузка отчёта</div><div class="where">Педагогическая практика (Обществознание)</div></div></li>
+                  <li><div class="when"><b>28 дек</b>пн</div><div><div class="what">Понятие права — задание</div><div class="where">Правовая система России</div></div></li>
+                  <li><div class="when"><b>31 дек</b>чт</div><div><div class="what">Зачёт по методике обучения обществознанию</div><div class="where">Методика обучения обществознанию</div></div></li>
+                </ul>
+              </section>
+            </div>
+            <div class="col">
+              <section class="card" aria-labelledby="cal-month-title">
+                <div class="card-head"><h2 id="cal-month-title">Декабрь 2026</h2></div>
+                <div class="cal" data-cal="big">
+                  <div class="cal-grid" role="group" aria-label="Декабрь 2026">
+                    <span class="cal-dow">пн</span><span class="cal-dow">вт</span><span class="cal-dow">ср</span><span class="cal-dow">чт</span><span class="cal-dow">пт</span><span class="cal-dow">сб</span><span class="cal-dow">вс</span>
+                    <button class="cal-day out" type="button" disabled>30</button>
+                    <button class="cal-day" type="button" data-day="1">1</button><button class="cal-day" type="button" data-day="2">2</button><button class="cal-day" type="button" data-day="3">3</button><button class="cal-day" type="button" data-day="4">4</button><button class="cal-day" type="button" data-day="5">5</button><button class="cal-day" type="button" data-day="6">6</button>
+                    <button class="cal-day" type="button" data-day="7">7</button><button class="cal-day" type="button" data-day="8">8</button><button class="cal-day" type="button" data-day="9">9</button><button class="cal-day" type="button" data-day="10">10</button><button class="cal-day" type="button" data-day="11">11</button><button class="cal-day" type="button" data-day="12">12</button><button class="cal-day" type="button" data-day="13">13</button>
+                    <button class="cal-day today" type="button" data-day="14" aria-pressed="true">14<span class="dot"></span></button>
+                    <button class="cal-day" type="button" data-day="15">15<span class="dot"></span></button><button class="cal-day" type="button" data-day="16">16</button>
+                    <button class="cal-day" type="button" data-day="17">17<span class="dot"></span></button><button class="cal-day" type="button" data-day="18">18</button>
+                    <button class="cal-day" type="button" data-day="19">19<span class="dot"></span></button>
+                    <button class="cal-day" type="button" data-day="20">20</button><button class="cal-day" type="button" data-day="21">21</button><button class="cal-day" type="button" data-day="22">22</button><button class="cal-day" type="button" data-day="23">23</button><button class="cal-day" type="button" data-day="24">24<span class="dot"></span></button><button class="cal-day" type="button" data-day="25">25</button><button class="cal-day" type="button" data-day="26">26</button><button class="cal-day" type="button" data-day="27">27</button><button class="cal-day" type="button" data-day="28">28<span class="dot"></span></button><button class="cal-day" type="button" data-day="29">29</button><button class="cal-day" type="button" data-day="30">30</button><button class="cal-day" type="button" data-day="31">31<span class="dot"></span></button>
+                    <button class="cal-day out" type="button" disabled>1</button><button class="cal-day out" type="button" disabled>2</button><button class="cal-day out" type="button" disabled>3</button>
+                  </div>
+                  <p class="cal-note" id="calNote2" aria-live="polite"><b>Сегодня, 14 декабря:</b> сравнение правовых систем мира — до 18:00.</p>
+                </div>
+              </section>
+              <section class="card help" aria-labelledby="help-title2">
+                <div class="card-head"><h2 id="help-title2">Вопрос по срокам?</h2></div>
+                <div class="card-body">
+                  <p>Преподаватель отвечает в сообщениях курса.</p>
+                  <p><a href="mailto:helpdesk@surgpu.ru">helpdesk@surgpu.ru</a><br><span class="phone">+7 (3462) 77-40-70</span>, доб. 171</p>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <!-- MESSAGES -->
+        <section class="view" id="view-messages" aria-labelledby="messages-h1" hidden>
+          <div class="page-head">
+            <div>
+              <h1 id="messages-h1">Сообщения</h1>
+              <p>1 непрочитанное · беседы по курсам и с куратором</p>
+            </div>
+            <div class="hello-actions"><span class="btn btn-primary" aria-disabled="true">Новое сообщение</span></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>Беседы</h2><span class="muted">3 диалога</span></div>
+            <ul class="threads">
+              <li class="thread unread">
+                <span class="avatar">ЕШ</span>
+                <div><div class="from">Е. П. Шульга <span class="tag">преподаватель</span></div><div class="subj"><span class="unread-dot" aria-hidden="true"></span>Проверила работу, посмотрите замечания</div><div class="prev">В целом верно, но сравнительная таблица…</div></div>
+                <div class="when">12:40<br><span class="tag warn" style="margin-top:4px">1 новое</span></div>
+              </li>
+              <li class="thread">
+                <span class="avatar">КГ</span>
+                <div><div class="from">Куратор группы Б-3071</div><div class="subj">Практика начинается 12 января</div><div class="prev">Собрание в 15:00, аудитория 3-215…</div></div>
+                <div class="when">Вчера</div>
+              </li>
+              <li class="thread">
+                <span class="avatar">ТП</span>
+                <div><div class="from">Техподдержка ЭИОС</div><div class="subj">Доступ восстановлен</div><div class="prev">Пароль изменён, войдите заново…</div></div>
+                <div class="when">9 дек</div>
+              </li>
+            </ul>
+            <div class="courses-foot"><span>В макете показаны уведомления без переписки</span><a class="link-more" href="#/">На главную</a></div>
+          </div>
+        </section>
+
+        <footer class="footer">
+          <span>© СурГПУ, 2026</span>
+          <span class="sep">·</span>
+          <span>На базе СЭО 3KL</span>
+          <span class="sep">·</span>
+          <a href="#/">Политики</a>
+          <a href="#/">Мобильное приложение</a>
+          <div class="right"><button type="button" id="aboutBtn">Что изменилось в макете</button></div>
+        </footer>
+      </div>
+    </main>
+  </div>
+</div>
+
+<dialog id="aboutDialog" aria-labelledby="about-title">
+  <div class="dlg-head">
+    <div>
+      <h2 id="about-title">Что изменилось в макете</h2>
+      <p>Содержание страницы сохранено, изменились порядок и подача.</p>
+    </div>
+    <button class="dlg-close" id="closeDialog" aria-label="Закрыть">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="dlg-body">
+    <ul>
+      <li><span class="tick"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12.5 4.5 4.5L19 7"/></svg></span><span><b>Дедлайны недели вместо месяца с точками.</b> Ближайшее действие видно сразу, работу можно отметить как сданную.</span></li>
+      <li><span class="tick"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12.5 4.5 4.5L19 7"/></svg></span><span><b>Сводка вместо счётчиков в шапке.</b> Четыре числа: курсы, работа на неделе, открытые задания, сообщения.</span></li>
+      <li><span class="tick"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12.5 4.5 4.5L19 7"/></svg></span><span><b>Курсы с прогрессом и поиском.</b> Вместо «не отслеживается» — «не начат», «в процессе», «завершён».</span></li>
+      <li><span class="tick"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12.5 4.5 4.5L19 7"/></svg></span><span><b>Отдельные разделы сайта.</b> Курсы, оценки, календарь и сообщения открываются без перезагрузки, ссылкой.</span></li>
+      <li><span class="tick"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12.5 4.5 4.5L19 7"/></svg></span><span><b>Убраны служебные подписи Moodle.</b> «Пропустить…», «Блоки» и технические статусы больше не отвлекают.</span></li>
+    </ul>
+  </div>
+  <div class="dlg-foot">Данные демонстрационные и повторяют структуру личного кабинета ЭИОС СурГПУ.</div>
+</dialog>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(s, c){ return (c || document).querySelector(s); };
+  var $$ = function(s, c){ return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+
+  /* Sidebar */
+  var sidebar = $('#sidebar'), burger = $('#burger'), scrim = $('#scrim');
+  function setSidebar(open){
+    sidebar.classList.toggle('open', open);
+    scrim.classList.toggle('show', open);
+    burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    burger.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
+  }
+  burger.addEventListener('click', function(){ setSidebar(!sidebar.classList.contains('open')); });
+  scrim.addEventListener('click', function(){ setSidebar(false); });
+
+  /* Views */
+  var views = { home: 'view-home', courses: 'view-courses', grades: 'view-grades', calendar: 'view-calendar', messages: 'view-messages' };
+  var titles = { home: 'Личный кабинет', courses: 'Мои курсы', grades: 'Оценки', calendar: 'Календарь', messages: 'Сообщения' };
+  var navLinks = $$('.nav a[data-view]');
+
+  function currentName(){
+    var h = location.hash.replace(/^#\/?/, '');
+    return views[h] ? h : 'home';
+  }
+  function render(){
+    var name = currentName();
+    Object.keys(views).forEach(function(k){
+      var el = document.getElementById(views[k]);
+      if (el) el.hidden = (k !== name);
+    });
+    navLinks.forEach(function(a){
+      if (a.getAttribute('data-view') === name) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+    var crumb = $('#crumbNow');
+    if (crumb) crumb.textContent = titles[name];
+    document.title = titles[name] + ' — ЭИОС СургПУ';
+    if (name !== 'home') setSidebar(false);
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', render);
+  render();
+
+  /* Global search */
+  var search = $('#search');
+  var searchAll = $('#courseSearchAll');
+  function goCourses(q){
+    if (currentName() !== 'courses') location.hash = '#/courses';
+    if (q != null) { searchAll.value = q; applyCourses(); }
+  }
+  search.addEventListener('input', function(){
+    if (search.value.trim().length > 1) goCourses(search.value.trim());
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === '/' && document.activeElement !== search && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
+      e.preventDefault();
+      search.focus();
+    }
+  });
+
+  /* Deadlines */
+  var dlChips = $$('.chip[data-type]');
+  var dlItems = $$('#deadlines .dl');
+  var dlCount = $('#dlCount');
+  var kpiWeek = $('#kpiWeek');
+
+  function updateDeadlineSummary(){
+    var vis = dlItems.filter(function(li){ return li.style.display !== 'none'; });
+    var left = vis.filter(function(li){ return !li.querySelector('[data-deadline]').checked; }).length;
+    dlCount.textContent = left + ' из ' + vis.length + ' не сдано';
+    kpiWeek.textContent = String(left);
+  }
+  dlChips.forEach(function(chip){
+    chip.addEventListener('click', function(){
+      dlChips.forEach(function(c){ c.setAttribute('aria-pressed', 'false'); });
+      chip.setAttribute('aria-pressed', 'true');
+      var type = chip.getAttribute('data-type');
+      dlItems.forEach(function(li){
+        li.style.display = (type === 'all' || li.getAttribute('data-type') === type) ? '' : 'none';
+      });
+      updateDeadlineSummary();
+    });
+  });
+  $$('[data-deadline]').forEach(function(cb){
+    cb.addEventListener('change', function(){
+      cb.closest('.dl').classList.toggle('done', cb.checked);
+      updateDeadlineSummary();
+    });
+  });
+
+  /* Dashboard courses */
+  var courseSearch = $('#courseSearch');
+  var courseItems = $$('#courseList .course');
+  var courseChips = $$('.chip[data-filter]');
+  var courseCount = $('#courseCount');
+  var courseEmpty = $('#courseEmpty');
+  var activeFilter = 'all';
+
+  function applyHomeCourses(){
+    var q = courseSearch.value.trim().toLowerCase();
+    var shown = 0;
+    courseItems.forEach(function(li){
+      var matchQ = !q || li.getAttribute('data-name').indexOf(q) !== -1;
+      var matchCat = activeFilter === 'all' || li.getAttribute('data-cat') === activeFilter;
+      var show = matchQ && matchCat;
+      li.style.display = show ? '' : 'none';
+      if (show) shown++;
+    });
+    courseCount.textContent = shown + ' из 26';
+    courseEmpty.hidden = shown !== 0;
+  }
+  courseSearch.addEventListener('input', applyHomeCourses);
+  courseChips.forEach(function(chip){
+    chip.addEventListener('click', function(){
+      courseChips.forEach(function(c){ c.setAttribute('aria-pressed', 'false'); });
+      chip.setAttribute('aria-pressed', 'true');
+      activeFilter = chip.getAttribute('data-filter');
+      applyHomeCourses();
+    });
+  });
+
+  /* All courses */
+  var gridItems = $$('#courseGrid .gcard');
+  var filterChips = $$('.chip[data-cfilter]');
+  var countAll = $('#courseCountAll');
+  var emptyAll = $('#courseEmptyAll');
+  var filterAll = 'all';
+
+  function applyCourses(){
+    var q = (searchAll.value || '').trim().toLowerCase();
+    var shown = 0;
+    gridItems.forEach(function(card){
+      var matchQ = !q || card.getAttribute('data-name').indexOf(q) !== -1;
+      var matchCat = filterAll === 'all' || card.getAttribute('data-cat') === filterAll;
+      var show = matchQ && matchCat;
+      card.style.display = show ? '' : 'none';
+      if (show) shown++;
+    });
+    countAll.textContent = shown + ' из 26';
+    emptyAll.hidden = shown !== 0;
+  }
+  searchAll.addEventListener('input', applyCourses);
+  filterChips.forEach(function(chip){
+    chip.addEventListener('click', function(){
+      filterChips.forEach(function(c){ c.setAttribute('aria-pressed', 'false'); });
+      chip.setAttribute('aria-pressed', 'true');
+      filterAll = chip.getAttribute('data-cfilter');
+      applyCourses();
+    });
+  });
+
+  /* Calendar */
+  var notes = {
+    '14': '<b>Сегодня, 14 декабря:</b> сравнение правовых систем мира — до 18:00.',
+    '15': '<b>15 декабря:</b> контрольная работа по обществознанию, 10–11 кл.',
+    '17': '<b>17 декабря:</b> технологическая карта урока по финансовой грамотности.',
+    '19': '<b>19 декабря:</b> итоговый тест по истории России XVII–XVIII вв.',
+    '24': '<b>24 декабря:</b> загрузка дневников практики.',
+    '28': '<b>28 декабря:</b> задание «Понятие права».',
+    '31': '<b>31 декабря:</b> зачёт по методике обучения обществознанию.'
+  };
+  $$('.cal').forEach(function(cal){
+    var note = cal.querySelector('.cal-note');
+    var days = $$('.cal-day[data-day]', cal);
+    days.forEach(function(day){
+      day.addEventListener('click', function(){
+        days.forEach(function(d){ d.setAttribute('aria-pressed', 'false'); });
+        day.setAttribute('aria-pressed', 'true');
+        var n = day.getAttribute('data-day');
+        note.innerHTML = notes[n] || '<b>' + n + ' декабря:</b> событий нет.';
+      });
+    });
+  });
+
+  /* Dialog */
+  var dlg = $('#aboutDialog');
+  var openers = [$('#aboutBtn'), $('#aboutBtn2')].filter(Boolean);
+  var closeBtn = $('#closeDialog');
+  function setExpanded(v){ openers.forEach(function(b){ b.setAttribute('aria-expanded', v ? 'true' : 'false'); }); }
+  if (dlg && typeof dlg.showModal === 'function') {
+    openers.forEach(function(b){ b.setAttribute('aria-haspopup','dialog'); b.setAttribute('aria-controls','aboutDialog'); b.setAttribute('aria-expanded','false');
+      b.addEventListener('click', function(){ setExpanded(true); dlg.showModal(); }); });
+    closeBtn.addEventListener('click', function(){ dlg.close(); });
+    dlg.addEventListener('click', function(e){ if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('close', function(){ setExpanded(false); });
+  } else if (dlg) {
+    openers.forEach(function(b){ b.addEventListener('click', function(){ setExpanded(true); dlg.setAttribute('open',''); }); });
+    closeBtn.addEventListener('click', function(){ dlg.removeAttribute('open'); setExpanded(false); });
+  }
+
+  updateDeadlineSummary();
+  applyHomeCourses();
+  applyCourses();
+})();
+</script>
+</body>
+</html>
